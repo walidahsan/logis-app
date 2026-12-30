@@ -1,26 +1,380 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-red-hat-text), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-red-hat-display), "Segoe UI", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-night: #050b18;
+  --color-panel: #0b1528;
+  --color-raised: #12203a;
+  --color-line: #1d2d4a;
+  --color-brand: #016ddb;
+  --color-brand-deep: #0159b4;
+  --color-sky: #38bdf8;
+  --color-gold: #f5b02e;
+  --color-lamp: #ffd48a;
+  --color-kraft: #c98f55;
+  --color-ink: #1d1006;
+  --color-mist: #c3cfe2;
+  --color-haze: #93a4c0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-mist);
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: #fff;
+    text-wrap: balance;
+  }
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* Custom pointer. It only takes over once the mouse has moved. */
+.cursor-layer {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.cursor-dot,
+.cursor-ring {
+  --cursor: #2f9bff;
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  transition:
+    width 0.25s,
+    height 0.25s,
+    opacity 0.2s,
+    background-color 0.25s,
+    border-color 0.25s,
+    scale 0.15s;
+}
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--cursor);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--cursor);
+  background: color-mix(in srgb, var(--cursor) 18%, transparent);
+}
+[data-cursor] :is(.cursor-dot, .cursor-ring) {
+  opacity: 1;
+}
+[data-cursor="link"] .cursor-ring {
+  width: 52px;
+  height: 52px;
+}
+[data-cursor="link"] .cursor-dot {
+  width: 7px;
+  height: 7px;
+}
+[data-cursor-dark] :is(.cursor-dot, .cursor-ring) {
+  --cursor: #0b1f42;
+}
+[data-cursor-down] .cursor-ring {
+  scale: 0.75;
+}
+[data-cursor="text"] :is(.cursor-dot, .cursor-ring) {
+  opacity: 0;
+}
+[data-cursor],
+[data-cursor] *:not(input, textarea, select) {
+  cursor: none !important;
+}
+
+/* Scroll bar: a road, with a van seen from above as the handle. */
+::-webkit-scrollbar {
+  width: 18px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1830 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 18 32%22 width=%2218%22 height=%2232%22%3E%3Cpath d=%22M9 6v18%22 stroke=%22%2346608c%22 stroke-width=%222%22/%3E%3C/svg%3E") repeat-y center top;
+}
+::-webkit-scrollbar-thumb {
+  min-height: 64px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 48%22%3E%3Crect x=%221%22 y=%221%22 width=%2214%22 height=%2230%22 rx=%222%22 fill=%22%23f5b02e%22/%3E%3Cpath d=%22M4 5v22M8 5v22M12 5v22%22 stroke=%22%23c77d00%22 stroke-width=%221.2%22/%3E%3Cpath d=%22M2 32h12v9q0 5-6 5t-6-5Z%22 fill=%22%232f8df0%22/%3E%3Cpath d=%22M3.5 37h9l-1 4h-7Z%22 fill=%22%23dff3ff%22/%3E%3Cpath d=%22M3 45h2.5M10.5 45H13%22 stroke=%22%23ffe7bd%22 stroke-width=%221.8%22/%3E%3C/svg%3E") no-repeat center / 16px 48px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-gold) #0b1830;
+  }
+}
+/* Boxes that scroll inside the page keep a plain handle. */
+textarea::-webkit-scrollbar {
+  width: 8px;
+}
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+textarea::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #0b1f42;
+}
+
+/* Privacy, cookie and terms pages */
+.legal-text {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.legal-text :is(p, ul, .legal-table) + :is(p, ul, .legal-table) {
+  margin-top: 1em;
+}
+.legal-text h2 {
+  margin: 2.75rem 0 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 3px solid var(--color-ink);
+  color: var(--color-ink);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.legal-text h3 {
+  margin: 1.75rem 0 0.4rem;
+  color: var(--color-ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.legal-text ul {
+  padding-left: 1.3rem;
+  list-style: square;
+}
+.legal-text li + li {
+  margin-top: 0.4em;
+}
+.legal-text a {
+  color: var(--color-brand-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-text strong {
+  color: var(--color-ink);
+}
+.legal-table {
+  overflow-x: auto;
+}
+.legal-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+}
+.legal-table :is(th, td) {
+  border: 2px solid var(--color-ink);
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  background: #dcebff;
+  color: var(--color-ink);
+}
+
+/* Cookie banner */
+.cookie-label {
+  animation: arrive 0.6s 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cookie-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border: 2px solid #0b1f42;
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.cookie-switch::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0b1f42;
+  transition: translate 0.2s;
+}
+.cookie-switch:checked {
+  background: #0b1f42;
+}
+.cookie-switch:checked::after {
+  translate: 20px 0;
+  background: var(--color-gold);
+}
+
+/* Opening: the headline rises line by line while the lights come on. */
+.rise {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.rise > span {
+  display: block;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.arrive {
+  animation: arrive 0.8s 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.room-dark {
+  opacity: 0;
+  animation: light-on 0.7s linear backwards;
+}
+.story-stage {
+  background: linear-gradient(#050b18, #0a2145 62%, #11407f);
+}
+
+/* Packing tape */
+.tape-run {
+  animation: tape 46s linear infinite;
+}
+.tape:hover .tape-run {
+  animation-play-state: paused;
+}
+
+/* Questions open smoothly where the browser supports it. */
+.faq {
+  interpolate-size: allow-keywords;
+}
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.35s ease,
+    content-visibility 0.35s allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+}
+
+/* Footer van */
+.footer-van {
+  animation: cross 17s linear infinite;
+}
+.footer-van [data-wheel] {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes light-on {
+  0% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.15;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cross {
+  from {
+    transform: translateX(-620px);
+  }
+  to {
+    transform: translateX(1640px);
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* With reduced motion the story becomes a still picture with its steps below. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .faq::details-content {
+    transition: none;
+  }
+  .cookie-label,
+  .rise > span,
+  .arrive,
+  .room-dark,
+  .tape-run,
+  .footer-van,
+  .footer-van [data-wheel] {
+    animation: none;
+  }
+  .footer-van {
+    transform: translateX(420px);
+  }
+  .story {
+    height: auto;
+  }
+  .story-stage {
+    position: relative;
+    height: auto;
+    padding-block: 100svh 5rem;
+    background: linear-gradient(#050b18, #11407f 100svh, #050b18 100svh);
+  }
+  .story-stage > svg {
+    height: 100svh;
+  }
+  .story-captions {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    padding-top: 4rem;
+  }
+  .story-captions > li {
+    position: static;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
